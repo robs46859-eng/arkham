@@ -1,0 +1,92 @@
+version: 1
+project: arkham-control-plane-cleanup
+states: [not_started, in_progress, blocked, accepted, reopened]
+milestones:
+  - id: C0
+    name: Freeze and capture
+    state: accepted
+    decision_owner: null
+    evidence:
+      - main head a98c24a7c4389e90be6652521114b6991a7cc9b7 recorded in cleanup-manifest.yaml
+      - remote branches enumerated: main, archived, cleanup/control-plane-bootstrap, codex/openapi-packaging, codex/privacy-service-integration
+      - origin/archived exists at a98c24a7c4389e90be6652521114b6991a7cc9b7
+      - annotated tag pre-cleanup-2026-07-30 pushed at the verified main head
+      - Open PRs verified: #1 (codex/privacy-service-integration → main), #2 (cleanup/control-plane-bootstrap → main)
+      - .github/workflows/ci.yml has no deploy job, triggers only for main pushes and main pull requests
+      - cleanup/control-plane-bootstrap registered in branches and open_prs with 2 unique commits
+      - codex/openapi-packaging registered as pending-investigate (0 open PRs)
+    blockers: []
+  - id: C1
+    name: Branch disposition
+    state: not_started
+    depends_on: [C0]
+    decision_owner: null
+    evidence: []
+    blockers:
+      - two topic branches (codex/openapi-packaging, codex/privacy-service-integration) need control-plane ownership review
+      - cleanup/control-plane-bootstrap is PR #2; its Node CI fails on the existing apps/web ImportMeta.env typing error and Python validation was cancelled
+  - id: C2
+    name: Repository inventory
+    state: in_progress
+    depends_on: [C0]
+    decision_owner: null
+    evidence:
+      - Full path classifications recorded in cleanup-manifest.yaml (56 entries)
+      - Languages: Python (195 files, 19K LOC), TypeScript/TSX (29 files, 3.6K LOC), Terraform (9 files), JSON (51 files, 6.3K LOC mainly evals), Markdown (148 files, 24K LOC)
+      - Package managers: pip (pyproject.toml + requirements.txt), npm (3 app packages)
+      - Build systems: FastAPI (uvicorn), Vite/React (TypeScript), Docker (22 Dockerfiles)
+      - 8 service entry points identified: gateway (8000), arkham (unnumbered), core (3000), orchestration, memory (8085), privacy (3010), billing (3020), media-commerce
+      - 9 vertical services in services/verticals/
+      - 7 cloudbuild files (4 candidate, 3 legacy-vertical)
+      - Migration graph complete: 10 revisions, head at 20260423_0012
+      - 1 orphaned migration file (20260423_0008 repurposed → contains revision 20260423_0010)
+      - Service inventory: control-plane (gateway, arkham, core, orchestration, memory), vertical (verticals/*, media-commerce, worldgraph, bim_ingestion), undecided (privacy, semantic-cache, billing)
+      - Shared packages: packages/models/ (20 modules), packages/schemas/ (16 modules), packages/config/, packages/db.py, packages/healthchecks.py
+      - Branch-disposition table completed (5 branches)
+      - Legacy branding: Stelar (gateway title, scripts) and Robco (pyproject.toml, cloudbuild, terraform)
+      - root .gitignore exists; root .dockerignore does not
+      - pygount output: 34,735 code lines across 532 source files (38% code, 30% comment, 32% empty/other)
+    blockers:
+      - service ownership and live deployment references remain unverified
+      - migration deployment state remains unverified — cannot prove which revisions are applied on production
+      - test_auth.py::TestTenantList::test_list_empty fails (assert 401 == 200) — may be test/env issue or real regression
+      - media-commerce tests have broken imports (app.agents not on PYTHONPATH)
+      - gateway contains vertical routers (worldgraph, crm, digital_twin) whose ownership and callers require analysis
+      - packages/models and packages/schemas contain both control-plane and vertical models whose ownership and callers require analysis
+      - SALTI, Tool Broker, and Yard services defined in ARCHITECTURE.md have no implementation
+      - services/core (port 3000) and services/orchestration (port 8002) have overlapping responsibilities
+  - id: C3
+    name: Preserve legacy material
+    state: not_started
+    depends_on: [C1, C2]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C4
+    name: Canonical control-plane roots
+    state: not_started
+    depends_on: [C3]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C5
+    name: Harden contracts
+    state: not_started
+    depends_on: [C4]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C6
+    name: Minimal validation
+    state: not_started
+    depends_on: [C5]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C7
+    name: Documentation and launch gate
+    state: not_started
+    depends_on: [C6]
+    decision_owner: null
+    evidence: []
+    blockers: []
