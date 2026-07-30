@@ -22,108 +22,759 @@ branches:
     open_prs: []
     disposition: keep
     target: archived
-    evidence: origin/archived and branch protection API
+    evidence: origin/archived exists; branch protection verified via GitHub API
     retirement_status: retained
+  - branch: cleanup/control-plane-bootstrap
+    head_sha: c1e151918c3389d90471f0353b256c017f850cdf
+    unique_commits: 2 (c1e1519, eb7d013)
+    open_prs:
+      - number: 2
+        title: "docs(repo): establish control-plane cleanup gates"
+        state: OPEN
+        base: main
+    disposition: investigate
+    target: main
+    evidence: git log main..origin/cleanup/control-plane-bootstrap; PR #2 is mergeable but CI is not green
+    retirement_status: pending
   - branch: codex/openapi-packaging
     head_sha: 59bb2b4293d703fc359cdaacd9e2596ab6399f3c
     unique_commits: 1
     open_prs: []
     disposition: investigate
     target: null
-    evidence: git log and git diff main...origin/codex/openapi-packaging
+    evidence: git log main..origin/codex/openapi-packaging — adds gateway OpenAPI docs and export workflow
     retirement_status: pending
   - branch: codex/privacy-service-integration
     head_sha: c964162a8ec12077b5a46423485979929626269d
     unique_commits: 1
-    open_prs: [1]
+    open_prs:
+      - number: 1
+        title: "Add gateway privacy service integration tests and client scaffold"
+        state: OPEN
+        base: main
     disposition: investigate
     target: null
-    evidence: git log, git diff, and GitHub PR 1
+    evidence: git log, git diff, and GitHub PR 1 — privacy service client + integration tests
     retirement_status: pending
 paths:
-  - path: .github
+  # ── TOP-LEVEL DOCUMENTS ────────────────────────────────────────────────
+  - path: AGENTS.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [explicit agent operating contract]
+  - path: ARCHITECTURE.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [control-plane architecture target]
+  - path: CLEANUP_PLAN.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [cleanup milestone plan C0-C7]
+  - path: CONTRIBUTING.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [contributing policy]
+  - path: HERMES_CONTROL_PLANE_PROMPT.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [Hermes agent setup prompt for cleanup]
+  - path: README.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [repository README — describes control-plane scope]
+  - path: LICENSE
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [MIT license file]
+  - path: pyproject.toml
     classification: canonical
     runtime_role: tooling
-    owner: continuous-integration
+    owner: shared-python
     disposition: keep
-    evidence: [.github/workflows/ci.yml]
-  - path: alembic
+    evidence: [Python project config — robco package, dependencies, ruff/pytest settings]
+  - path: docker-compose.yml
     classification: candidate
     runtime_role: infrastructure
-    owner: database-migrations
-    disposition: investigate
-    evidence: [alembic.ini, alembic/versions]
-  - path: apps
+    owner: service-runtime
+    disposition: consolidate
+    evidence: [defines infra (postgres, redis, minio), services (gateway, core, verticals), frontend apps]
+  - path: cleanup-manifest.yaml
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [cleanup manifest]
+  - path: milestones.yaml
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [milestone tracking]
+  - path: .env.example
     classification: candidate
-    runtime_role: vertical
-    owner: user-applications
+    runtime_role: infrastructure
+    owner: repository-documentation
+    disposition: consolidate
+    evidence: [environment variable definitions — needs cleanup, contains stale production URLs]
+
+  # ── LEGACY PDF / DOCX / HTML DOCUMENTS ────────────────────────────────
+  - path: Master Architecture Doc.docx
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
     disposition: investigate
-    evidence: [apps/admin, apps/arkhamprison, apps/web]
+    evidence: [superseded by ARCHITECTURE.md]
+  - path: Master Architecture Doc.pdf
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [superseded by ARCHITECTURE.md]
+  - path: Service Specs And Workflow Spec.pdf
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [superseded by canonical docs, not referenced in code]
+  - path: temp copy.html
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [temp working copy — stale]
+  - path: abquick - system_contracts.md
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale planning doc — content already in canonical docs]
+  - path: abquick - System Contracts.pdf
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale planning doc — content already in canonical docs]
+  - path: abquick - Build Rules Non Negotiables.pdf
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale planning doc — content already in canonical docs]
+  - path: abqiuck - build_rules_non_negotiables.md
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale planning doc — content already in canonical docs]
+  - path: agent_execution_build_prompt_doc.md
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale build prompt — superseded by HERMES_CONTROL_PLANE_PROMPT.md]
+  - path: Agent Execution Build Prompt Doc.pdf
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale build prompt — superseded by HERMES_CONTROL_PLANE_PROMPT.md]
+  - path: service_specs_and_workflow_spec.md
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence: [stale spec — superseded by ARCHITECTURE.md]
+
+  # ── ARTIFACTS (generated, binary, cache) ──────────────────────────────
   - path: artifacts
     classification: generated
     runtime_role: tooling
     owner: workflow-memory-shadow-runs
-    disposition: move-to-archived
-    evidence: [artifacts/shadow-runs]
-  - path: docs
-    classification: candidate
-    runtime_role: docs
-    owner: repository-documentation
-    disposition: consolidate
-    evidence: [docs]
-  - path: infra
-    classification: candidate
-    runtime_role: infrastructure
-    owner: deployment-infrastructure
     disposition: investigate
-    evidence: [infra/terraform, infra/scripts, infra/init-db.sql]
+    evidence: [JSON shadow run outputs, review artifacts — generated, not source]
   - path: leads
     classification: legacy
     runtime_role: vertical
     owner: sales-data
-    disposition: move-to-archived
-    evidence: [leads/apollo-contacts-export.csv]
-  - path: packages
+    disposition: investigate
+    evidence: [apollo-contacts-export.csv — CRM leads export, not control-plane]
+  - path: __pycache__
+    classification: generated
+    runtime_role: tooling
+    owner: build-cache
+    disposition: remove-generated
+    evidence: [Python bytecode cache — regenerate on first import]
+
+  # ── CONTROL-PLANE CORE SERVICES ──────────────────────────────────────
+  - path: services/gateway
+    classification: canonical
+    runtime_role: control-plane
+    owner: layer8-gateway
+    disposition: keep
+    evidence:
+      - FastAPI app on port 8000 (EXPOSE in Dockerfile)
+      - Routes include /v1/infer, /v1/workflows, /v1/auth, /v1/tenants, /v1/billing, /v1/crm, /v1/digital_twin, /v1/governance, /v1/worldgraph
+      - Dockerfile, settings, middleware (auth, admin_auth), providers (registry, cache)
+      - Legacy branding: Stelar Gateway title, Stelar in defaults
+  - path: services/arkham
+    classification: canonical
+    runtime_role: control-plane
+    owner: arkham-governance
+    disposition: keep
+    evidence:
+      - FastAPI app — governance: fingerprinting, QA batteries, Parole Board, verdicts, STIX export
+      - Endpoints: /v1/checkpoint, /v1/fingerprint, /v1/compare, /v1/adversarial, /v1/yard, /v1/verdicts, /v1/stix/export, /v1/stats
+      - yard.jsonl fixture file (adversarial escape data)
+      - Dockerfile, cloudbuild.yaml (deploys as Cloud Run service "arkham")
+      - start.sh (runs migrations + uvicorn)
+  - path: services/core
+    classification: canonical
+    runtime_role: control-plane
+    owner: coral-orchestration-hub
+    disposition: keep
+    evidence:
+      - FastAPI app on port 3000 — "Arkham Core" service registry, event bus, config management
+      - Routes: /health, /healthz, /readyz, /registry, /events, /config
+      - Dockerfile, settings
+  - path: services/orchestration
+    classification: canonical
+    runtime_role: control-plane
+    owner: coral-orchestration
+    disposition: consolidate
+    evidence:
+      - FastAPI app — "Arkham Orchestration", multi-step workflow coordination
+      - Routes: /health, /healthz, /readyz, /v1/workflows
+      - Orchestration worker (worker.py), Dockerfile
+      - NOTE: Possible duplicate/overlap with services/core
+  - path: services/memory
     classification: candidate
     runtime_role: control-plane
+    owner: beehive-memory
+    disposition: consolidate
+    evidence:
+      - FastAPI app on port 8085 — "Memory Service (A-MEM)", evolving memory system
+      - Routes: /health, /ready, /api/v1/notes, /api/v1/retrieve, /api/v1/prune, /api/v1/stats
+      - pyproject.toml, Dockerfile
+      - NOTE: Service may overlap with Beehive concept; needs alignment
+  - path: services/tool-broker
+    classification: missing
+    runtime_role: control-plane
+    owner: tool-broker
+    disposition: create
+    evidence: [ARCHITECTURE.md defines Tool Broker — no implementation found]
+  - path: services/salti
+    classification: missing
+    runtime_role: control-plane
+    owner: salti
+    disposition: create
+    evidence: [ARCHITECTURE.md defines SALTI — no implementation found]
+  - path: services/yard
+    classification: missing
+    runtime_role: control-plane
+    owner: yard
+    disposition: create
+    evidence: [ARCHITECTURE.md defines Yard as separate service — yard.jsonl lives in services/arkham]
+
+  # ── CONTROL-PLANE INFRASTRUCTURE SERVICES ─────────────────────────────
+  - path: services/gateway/providers/registry.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: layer8-gateway
+    disposition: keep
+    evidence: [provider/model registry for inference routing]
+  - path: services/gateway/providers/cache.py
+    classification: candidate
+    runtime_role: control-plane
+    owner: layer8-gateway
+    disposition: keep
+    evidence: [semantic cache provider]
+
+  # ── VERTICAL (NON-CONTROL-PLANE) SERVICES ─────────────────────────────
+  - path: services/verticals
+    classification: legacy
+    runtime_role: vertical
+    owner: vertical-products
+    disposition: investigate
+    evidence:
+      - 9 vertical microservices: ai_consistency, autopitch (pitch decks), cyberscribe (content), digital_it_girl, navfam (travel), omniscale, papabase, public_beta, workflow_architect
+      - Each has: Dockerfile, requirements.txt, app/main.py (FastAPI, port 8000)
+      - All depend on core service
+      - docker-compose.yml assigns ports 3040-3110
+  - path: services/media-commerce
+    classification: legacy
+    runtime_role: vertical
+    owner: vertical-products
+    disposition: investigate
+    evidence:
+      - Full vertical service with 11 agents (ContentEngine, DealFlow, FulfillmentOps, etc.)
+      - 26 skills directories with SKILL.md, references, evals
+      - pyproject.toml, Dockerfile
+      - Integration tests with broken imports (app.agents not resolvable)
+  - path: services/worldgraph
+    classification: legacy
+    runtime_role: vertical
+    owner: vertical-products
+    disposition: investigate
+    evidence:
+      - Entity knowledge graph service with OpenFlights data ingestion
+      - worldgraph schema in migrations
+      - docker-compose.yml not wired (no compose entry)
+      - NOTE: Worldgraph schema tables (WG_*) may have cross-service dependencies from gateway worldgraph router
+  - path: services/privacy
+    classification: candidate
+    runtime_role: control-plane
+    owner: privacy-service
+    disposition: investigate
+    evidence:
+      - PII redaction service using Presidio
+      - Referenced by gateway (privacy_service_url)
+      - Cloud Run deployment (robco-privacy)
+      - Could be control-plane or vertical — needs classification
+  - path: services/semantic-cache
+    classification: candidate
+    runtime_role: control-plane
+    owner: semantic-cache
+    disposition: investigate
+    evidence:
+      - LanceDB vector cache for inference responses
+      - Referenced by gateway settings
+      - Could be control-plane or moved to platform shared service
+  - path: services/billing
+    classification: candidate
+    runtime_role: control-plane
+    owner: billing-service
+    disposition: consolidate
+    evidence:
+      - FastAPI app — Stripe billing integration
+      - Referenced by gateway (billing_service_url)
+      - Dockerfile, settings
+  - path: services/bim_ingestion
+    classification: legacy
+    runtime_role: vertical
+    owner: vertical-products
+    disposition: investigate
+    evidence:
+      - BIM file ingestion service (IFC, PDF), FastAPI app with /files router
+      - Specific to construction/BIM vertical — not core control-plane
+
+  # ── SHARED PACKAGES ────────────────────────────────────────────────────
+  - path: packages/__init__.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [root init for editable-install Python package]
+  - path: packages/config/base.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [BaseServiceSettings, build_settings — typed config via pydantic-settings]
+  - path: packages/config/__init__.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [config subpackage init]
+  - path: packages/models/base.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [SQLAlchemy Base metadata]
+  - path: packages/models/__init__.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [All ORM model exports — single canonical source for DB schema]
+  - path: packages/models/access.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [TenantActorRoleRecord]
+  - path: packages/models/api_key.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [TenantAPIKey]
+  - path: packages/models/tenant.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [Tenant model]
+  - path: packages/models/project.py
+    classification: candidate
+    runtime_role: vertical
     owner: shared-python
     disposition: investigate
-    evidence: [packages/config, packages/models, packages/schemas]
+    evidence: [Project, ProjectFile — BIM/domain specific, may be vertical]
+  - path: packages/models/ingestion.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [IngestionJob — BIM domain]
+  - path: packages/models/domain.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [BuildingElementRecord, DocumentChunkRecord, IssueRecord — BIM domain]
+  - path: packages/models/workflow.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [WorkflowRunRecord, WorkflowStepRecord — core orchestration models]
+  - path: packages/models/deliverable.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [DeliverableRecord — BIM domain]
+  - path: packages/models/memory.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [MemoryNoteRecord — core memory/beehive model]
+  - path: packages/models/usage.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [UsageEventRecord — core metering model]
+  - path: packages/models/automation.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [AutomationLogRecord]
+  - path: packages/models/crm.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [CRM entities (Company, Contact, Lead, Deal, Activity) — vertical]
+  - path: packages/models/sidecar.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: arkham-governance
+    disposition: keep
+    evidence: [SidecarPersona, SidecarFingerprint, SidecarParoleVerdict, SidecarBloodsVault, SidecarBenchmarkCache, SidecarAuditLog — governance models]
+  - path: packages/models/worldgraph.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Worldgraph entity graph models — 16 tables in worldgraph schema]
+  - path: packages/schemas/__init__.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [All Pydantic schema exports — single canonical source]
+  - path: packages/schemas/health.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [HealthResponse schema]
+  - path: packages/schemas/gateway.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [InferenceRequest, InferenceResponse schemas]
+  - path: packages/schemas/ingestion.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Ingestion schemas — BIM domain]
+  - path: packages/schemas/domain.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Domain schemas — BIM/construction]
+  - path: packages/schemas/workflow.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [Workflow schemas — core orchestration]
+  - path: packages/schemas/deliverable.py
+    classification: candidate
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Deliverable schema — BIM domain]
+  - path: packages/schemas/memory.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [MemoryNote schema]
+  - path: packages/schemas/usage.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [UsageEvent schema]
+  - path: packages/schemas/crm.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [CRM schemas — vertical product]
+  - path: packages/schemas/admin.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Admin dashboard schemas — vertical product, references digital twin, CRM, governance]
+  - path: packages/schemas/worldgraph.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Worldgraph schemas — entity graph vertical]
+  - path: packages/schemas/tenant.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [Tenant schemas]
+  - path: packages/db.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [Centralized DB session management — get_db, transactional_session, init_db]
+  - path: packages/healthchecks.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [check_database, check_redis — shared health check utilities]
+  - path: packages/__init__.py
+    classification: canonical
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: keep
+    evidence: [packages root init]
+  - path: packages/vertical_base.py
+    classification: legacy
+    runtime_role: vertical
+    owner: shared-python
+    disposition: investigate
+    evidence: [Vertical service base class — not used by control-plane services]
+
+  # ── FRONTEND APPS ─────────────────────────────────────────────────────
+  - path: apps/web
+    classification: legacy
+    runtime_role: vertical
+    owner: product-frontend
+    disposition: investigate
+    evidence: [Vite+React public web app — Home, Dashboard, Auth, Legal pages]
+  - path: apps/admin
+    classification: legacy
+    runtime_role: vertical
+    owner: product-frontend
+    disposition: investigate
+    evidence: [Vite+React admin dashboard — Tenants, Usage, Governance, WorkflowMemory, Jobs views]
+  - path: apps/arkhamprison
+    classification: legacy
+    runtime_role: vertical
+    owner: product-frontend
+    disposition: investigate
+    evidence: [Vite+React "Arkham Prison" governance dashboard — Yard, Verdict, Health, STIX, Red Team views, deployed as Cloud Run "arkhamprison"]
+
+  # ── INFRASTRUCTURE ─────────────────────────────────────────────────────
+  - path: infra/terraform
+    classification: candidate
+    runtime_role: infrastructure
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence:
+      - GCP Terraform (Cloud Run, SQL, Redis, IAM, Secrets, Network, Artifact Registry)
+      - Services deployed: robco-gateway, robco-core, robco-privacy, robco-billing, robco-orchestration, robco-bim_ingestion
+      - Buckets: robco-tf-state (backend)
+  - path: infra/scripts
+    classification: candidate
+    runtime_role: tooling
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence: [deploy.sh, migrate.sh, new_vertical.sh, setup.sh]
+  - path: infra/init-db.sql
+    classification: candidate
+    runtime_role: infrastructure
+    owner: database
+    disposition: consolidate
+    evidence: [initial DB setup SQL]
+  - path: infra/README.md
+    classification: candidate
+    runtime_role: docs
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence: [infrastructure docs]
+
+  # ── CI / CLOUD BUILD ──────────────────────────────────────────────────
+  - path: .github/workflows/ci.yml
+    classification: canonical
+    runtime_role: tooling
+    owner: continuous-integration
+    disposition: keep
+    evidence: [GitHub Actions — Node (lint, tsc, build) + Python (ruff, pytest, docker compose build)]
+  - path: cloudbuild.yaml
+    classification: candidate
+    runtime_role: infrastructure
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence: [Cloud Build for arkham service — deprecated dual-repo push (robco + arkham)]
+  - path: cloudbuild.gateway.yaml
+    classification: candidate
+    runtime_role: infrastructure
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence: [Cloud Build for gateway — dual artifact registry push]
+  - path: cloudbuild.privacy.yaml
+    classification: candidate
+    runtime_role: infrastructure
+    owner: deployment-infrastructure
+    disposition: consolidate
+    evidence: [Cloud Build for privacy — dual artifact registry push]
+  - path: cloudbuild.worldgraph.yaml
+    classification: legacy
+    runtime_role: vertical
+    owner: deployment-infrastructure
+    disposition: investigate
+    evidence: [Cloud Build for worldgraph — vertical service]
+  - path: cloudbuild.arkhamprison.yaml
+    classification: legacy
+    runtime_role: vertical
+    owner: deployment-infrastructure
+    disposition: investigate
+    evidence: [Cloud Build for arkhamprison.com frontend — vertical]
+
+  # ── SCRIPTS ────────────────────────────────────────────────────────────
   - path: scripts
     classification: candidate
     runtime_role: tooling
     owner: repository-operations
     disposition: investigate
-    evidence: [scripts]
-  - path: services
-    classification: candidate
-    runtime_role: control-plane
-    owner: service-runtime
-    disposition: investigate
     evidence:
-      - services/gateway
-      - services/arkham
-      - services/orchestration
-      - services/memory
-      - services/core
+      - scripts/workflow_review_queue_handoff.py
+      - scripts/workflow_memory_shadow_run.py
+      - scripts/summarize_workflow_memory_reviews.py
+      - scripts/stelarai_api_smoke.py
+      - scripts/check_stelarai_cutover.sh
+      - Reference deprecated "StelarAI" branding
+
+  # ── MIGRATIONS ─────────────────────────────────────────────────────────
+  - path: alembic
+    classification: canonical
+    runtime_role: infrastructure
+    owner: database-migrations
+    disposition: consolidate
+    evidence:
+      - 10 migration files, head at 20260423_0012
+      - Chain: 20260404_0002 → 20260405_0003 → ... → 20260421_0007 → 20260423_0009 → 20260423_0010 → 20260423_0011 → 20260423_0012 (head)
+      - ISSUE: File 20260423_0008_add_workflow_approval_fields.py was REPURPOSED — filename says 0008 but internal revision is 20260423_0010. File 20260423_0008_worldgraph_schema.py has internal revision 20260423_0009.
+      - ISSUE: Migration 20260423_0010 (workflow approval fields) has no dedicated file — the content lives in the repurposed 0008 file.
+  - path: alembic.ini
+    classification: canonical
+    runtime_role: infrastructure
+    owner: database-migrations
+    disposition: keep
+    evidence: [Alembic config file]
+
+  # ── TESTS ──────────────────────────────────────────────────────────────
   - path: tests
-    classification: candidate
+    classification: canonical
     runtime_role: tooling
     owner: test-suite
     disposition: consolidate
-    evidence: [tests, test_codebase_audit.py, test_infra_audit.py]
-  - path: top-level-documents
+    evidence:
+      - 12 test files: test_auth.py (30 tests), test_schemas.py (12), test_staging_smoke.py (9), test_ingestion_api.py (8), test_service_health.py (3), test_arkham_checkpoint.py (2), test_vertical_services.py (2), test_crm_router.py (5), test_digital_twin_admin_router.py (1), test_governance_admin_router.py (1)
+      - conftest.py provides MockSession/MockQuery for DB-free testing
+      - BROKEN: media-commerce integration tests have unresolvable imports
+      - BROKEN: test_auth.py::TestTenantList fails (expects 200, gets 401)
+      - BROKEN: test_codebase_audit.py, test_infra_audit.py are manual scripts (need real DB), not pytest tests
+  - path: test_codebase_audit.py
     classification: legacy
+    runtime_role: tooling
+    owner: test-suite
+    disposition: investigate
+    evidence: [manual DB-backed test script, not pytest-collected]
+  - path: test_infra_audit.py
+    classification: legacy
+    runtime_role: tooling
+    owner: test-suite
+    disposition: investigate
+    evidence: [manual DB-backed test script, not pytest-collected]
+
+  # ── DOCS ───────────────────────────────────────────────────────────────
+  - path: docs
+    classification: candidate
     runtime_role: docs
     owner: repository-documentation
-    disposition: investigate
+    disposition: consolidate
     evidence:
-      - Master Architecture Doc.docx
-      - Master Architecture Doc.pdf
-      - Service Specs And Workflow Spec.pdf
-      - temp copy.html
+      - docs/adr: empty (no ADR directory found)
+      - docs/field-notes/repository-inventory.md: open blocker note
+      - docs/governance/: security, compliance, red-team frameworks
+      - docs/skills/arkham-governance/SKILL.md: governance skill
+      - docs/stelarai-*.md: StelarAI brand — obsolete naming
+      - docs/*-ops*, docs/cto_agent_design.md: stale operational docs
+  - path: docs/field-notes/repository-inventory.md
+    classification: canonical
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: keep
+    evidence: [active blocker note — resolve before C1/C2 closure]
+
+  # ── OTHER ──────────────────────────────────────────────────────────────
+  - path: .gitignore
+    classification: canonical
+    runtime_role: tooling
+    owner: repository-documentation
+    disposition: keep
+    evidence: [root .gitignore excludes environment files, Python caches, Terraform state, Node modules, test output, logs, and OS metadata]
+  - path: .dockerignore
+    classification: missing
+    runtime_role: tooling
+    owner: repository-documentation
+    disposition: create
+    evidence: [No .dockerignore found in repository root]
 open_questions:
-  - deployed migration state is unverified; migration files must not be rewritten or executed
-  - the two topic branches contain unique work and require control-plane ownership review
-  - current public endpoints and active deployments are unverified
-  - services contain mixed control-plane and vertical responsibilities requiring reference analysis
+  - deployed migration state is unverified; obtain approved deployment records or owner-provided evidence before attempting migration changes
+  - the two topic branches (codex/openapi-packaging, codex/privacy-service-integration) contain unique work and require control-plane ownership review
+  - current public endpoints (robco-gateway, robco-core, etc.) and active Cloud Run deployments are unverified
+  - services/gateway contains mixed control-plane AND vertical routing (worldgraph, crm, digital_twin, governance routers) requiring horizontal-split analysis
+  - services/core (port 3000) and services/orchestration (port 8002) have overlapping orchestration responsibilities — possible duplicate to consolidate
+  - services/memory (port 8085) overlaps with Beehive concept — needs alignment or separation
+  - Tool Broker and SALTI components defined in ARCHITECTURE.md have no implementation yet
+  - packages/models and packages/schemas contain vertical models (CRM, Worldgraph, Admin, Domain) whose ownership and callers must be mapped before disposition
+  - Migration file naming is misleading: 20260423_0008_add_workflow_approval_fields.py contains revision 20260423_0010, not 0008
+  - Robco/Stelar legacy branding exists across gateway, core, cloudbuild, terraform, .env.example, and scripts
+  - no root .dockerignore exists; determine the required Docker build contexts before adding one
