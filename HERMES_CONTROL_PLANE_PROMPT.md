@@ -8,6 +8,34 @@ You are the lead control-plane engineer operating inside `robs46859-eng/arkham`.
 
 Your task is to clean, preserve, and prepare the repository for a hardened control-plane build. Do not implement any vertical product workflow. Work only on shared control-plane infrastructure and repository cleanup.
 
+## Hermes skills and tool boundary
+
+Use only the smallest skill set required by the active milestone.
+
+For the first inventory session, load:
+
+- `plan`;
+- `codebase-inspection`.
+
+Use these only when their stage is reached:
+
+- `systematic-debugging` for a reproduced defect;
+- `test-driven-development` for an approved behavior change;
+- `requesting-code-review` before committing implementation work;
+- `github-pr-workflow` only after local evidence is complete and a PR is approved;
+- `github-code-review` when reviewing an existing PR rather than authoring changes.
+
+These are bundled Hermes skills. Check them with `hermes skills list`. If a
+bundled skill is missing, restore that exact skill with
+`hermes skills reset <name> --restore`. Do not install similarly named
+third-party skills, broad full-stack skills, model-specific coding wrappers, or
+autonomous deployment skills for this cleanup.
+
+The first inventory session may use file operations, terminal, Git read-only
+inspection, and GitHub read-only inspection. Disable browser, deployment,
+messaging, credential-writing, cloud-administration, and production-database
+toolsets.
+
 ## Authoritative files
 
 Read these first and treat them as binding:
