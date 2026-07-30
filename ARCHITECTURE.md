@@ -1,161 +1,187 @@
-# Hub-and-Spoke Architecture
+# Control-Plane Architecture
 
-## Overview
-This architecture implements a **Hub-and-Spoke** pattern where:
-- **Core Service** (Hub): Central orchestration with service registry, event bus, and config management
-- **Vertical Services** (Spokes): Modular, independently scalable services for specific capabilities
-- **Infrastructure Services**: Gateway, Privacy, BIM Ingestion, Orchestration
+## Scope
 
-## Service Map
+This document describes only the shared control plane. It intentionally excludes vertical product workflows.
 
-### Core Infrastructure
-| Service | Port | Purpose |
-|---------|------|---------|
-| `core` | 3000 | Central hub - registry, events, config |
-| `gateway` | 8000 | API gateway & policy engine |
-| `privacy` | 3010 | PII redaction & privacy tiers |
-| `bim-ingestion` | 8001 | BIM file processing |
-| `orchestration` | 8002 | Workflow execution |
+## Trust boundaries
 
-### Vertical Services
-| Service | Port | Purpose |
-|---------|------|---------|
-| `omniscale` | 3040 | Central dashboard & metrics |
-| `ai-consistency` | 3050 | AI model testing & validation |
-| `workflow-architect` | 3060 | Workflow design & planning |
-| `cyberscribe` | 3070 | Code anomaly detection |
-| `public-beta` | 3080 | Feature preview management |
-| `autopitch` | 3090 | Idea submission & tracking |
-| `digital-it-girl` | 3100 | Emerging tech trends |
-
-## Quick Start
-
-```bash
-# Start all services
-docker-compose up -d
-
-# View service status
-docker-compose ps
-
-# Check Core service logs
-docker-compose logs -f core
-
-# Access Omniscale Dashboard
-open http://localhost:3040
+```text
+Public client
+  -> Layer8 Gateway
+  -> SALTI proposal
+  -> server-owned plan construction
+  -> Arkham deterministic preflight
+  -> Coral bounded execution
+  -> Tool Broker / model boundary
+  -> candidate response
+  -> deterministic claim coverage
+  -> Arkham postflight
+  -> final response
+  -> Beehive admission
 ```
 
-## Core API Endpoints
+## Components
 
-### Service Registry (`/registry`)
-- `POST /register` - Register a new service
-- `POST /heartbeat/{service_id}` - Update service heartbeat
-- `GET /services` - List all services
-- `GET /services/{service_id}` - Get service details
-- `DELETE /services/{service_id}` - Unregister service
-- `POST /discover` - Discover services by capability
+### Layer8 Gateway
 
-### Event Bus (`/events`)
-- `POST /publish` - Publish an event
-- `POST /subscribe` - Subscribe to event types
-- `DELETE /unsubscribe/{service_id}` - Unsubscribe
-- `GET /events` - Retrieve events
+Owns:
 
-### Configuration (`/config`)
-- `GET /config` - Get configuration
-- `PUT /config` - Update configuration
-- `POST /verticals` - Register vertical
-- `GET /verticals` - List verticals
-- `DELETE /verticals/{vertical_id}` - Unregister vertical
+- correlation identifiers;
+- authentication and token validation;
+- tenant derivation from verified identity;
+- route authorization;
+- request size and content-type checks;
+- deadlines, quotas, concurrency limits, and rate limits;
+- idempotency;
+- durable request creation;
+- status retrieval and event streaming;
+- cancellation.
 
-## Adding New Verticals
+Must not trust tenant ids, object locations, hashes, policy values, or authority from request content.
 
-### Option A: Scaffold Script (recommended)
+### SALTI
 
-```bash
-./infra/scripts/new_vertical.sh my_vertical 3110 search analytics
+Produces a bounded `PlanProposal` containing:
+
+- intent;
+- confidence;
+- requested control-plane capability;
+- extracted parameters;
+- history-query hints.
+
+SALTI does not author:
+
+- identifiers;
+- tenant or agent scope;
+- executable steps;
+- tool permissions;
+- evidence thresholds;
+- retry limits;
+- policy decisions.
+
+### Plan Builder
+
+A deterministic server component that turns an accepted proposal into a canonical execution plan using registered control-plane manifests. It validates bounds, dependencies, tool access, schemas, and side-effect declarations, then computes a canonical digest.
+
+### Arkham
+
+Contains two separate mechanisms:
+
+1. deterministic gates, enforced from the first implementation milestone;
+2. advisory model review, which may escalate but never downgrade a deterministic verdict.
+
+Every decision is signed and bound to the exact subject digest, policy version, enforcement mode, expiry, and signing-key id.
+
+### Coral
+
+Owns authenticated execution teams, leases, task readiness, retries, result collection, and team dissolution. Every result is bound to an agent version and fingerprint.
+
+### Tool Broker
+
+The only component permitted to invoke external tools or side effects. It validates request authority, plan authorization, tool schema, deadline, quota, and side-effect approval before execution.
+
+### Beehive
+
+Stores only Arkham-admitted history:
+
+- immutable episodes;
+- event sequences;
+- memory candidates;
+- snapshots;
+- history heads;
+- generated history capsules.
+
+Writes use transaction-level concurrency control so history cannot fork silently.
+
+### Yard
+
+Provides controlled, versioned scenarios for policy and agent verification. Yard output is untrusted until admitted through Arkham.
+
+### Audit and Outbox
+
+Every material state change is reconstructable through ordered, append-only records. Outbox events use idempotent event ids, retry metadata, backoff, worker claims, and dead-letter handling.
+
+## Canonical request states
+
+```text
+received
+  -> planning
+  -> preflight
+  -> executing
+  -> synthesizing
+  -> postflight
+  -> completed
 ```
 
-This creates the full directory structure, Dockerfile, requirements.txt, a `main.py`
-wired to `VerticalBase`, and appends the service to `docker-compose.yml`.
+Alternative legal states:
 
-### Option B: Manual Setup
-
-1. Create directory structure:
-```bash
-mkdir -p services/verticals/new_vertical/app
-touch services/verticals/new_vertical/app/__init__.py
+```text
+preflight -> held | rejected | failed | cancelling
+executing -> held | failed | cancelling
+synthesizing -> failed | cancelling
+postflight -> held | rejected | quarantined | failed
+held -> preflight | rejected | cancelling
+failed -> planning | cancelling
+cancelling -> cancelled
 ```
 
-2. Add main.py using VerticalBase:
-```python
-from packages.vertical_base import EventPayload, VerticalBase
+There is no legal path from `failed` directly to execution and no legal path from `held` directly to completion.
 
-vertical = VerticalBase(
-    service_id="new_vertical",
-    port=8000,
-    capabilities=["search", "analytics"],
-    event_subscriptions=["workflow.completed"],
-)
-app = vertical.app
+## Completion invariant
 
-@vertical.on_event("workflow.completed")
-async def handle_workflow(event: EventPayload):
-    print(f"Workflow done: {event.payload}")
+A completed response must have:
 
-@app.get("/")
-async def root():
-    return {"service": "new_vertical", "status": "operational"}
+- a persisted request;
+- a canonical plan and digest;
+- a valid signed preflight allow bound to that digest;
+- persisted task/model/tool provenance;
+- a candidate-response digest;
+- deterministic claim coverage;
+- a valid signed postflight allow bound to the response digest;
+- an ordered state-transition history;
+- a reconstructable audit chain.
+
+## Repository layout target
+
+```text
+arkham/
+├── AGENTS.md
+├── ARCHITECTURE.md
+├── CLEANUP_PLAN.md
+├── CONTRIBUTING.md
+├── HERMES_CONTROL_PLANE_PROMPT.md
+├── README.md
+├── cleanup-manifest.yaml
+├── milestones.yaml
+├── apps/
+│   ├── api/
+│   └── web/
+├── packages/
+│   ├── contracts-python/
+│   ├── contracts-typescript/
+│   ├── policy/
+│   └── observability/
+├── services/
+│   ├── gateway/
+│   ├── salti/
+│   ├── arkham/
+│   ├── coral/
+│   ├── beehive/
+│   ├── yard/
+│   ├── tool-broker/
+│   └── workers/
+├── migrations/
+├── tests/
+│   ├── contracts/
+│   ├── control-plane/
+│   ├── security/
+│   └── reconstruction/
+├── docs/
+│   ├── adr/
+│   ├── field-notes/
+│   └── operations/
+└── infrastructure/
 ```
 
-3. Add requirements.txt:
-```
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-pydantic==2.5.3
-httpx==0.26.0
-```
-
-4. Add Dockerfile (copy from existing vertical)
-
-5. Add to docker-compose.yml
-
-### What VerticalBase gives you automatically
-
-- **Self-registration**: on startup, registers with Core's service registry
-- **Event subscription**: subscribes to event types with a callback URL
-- **Event receiving**: `POST /events/receive` endpoint auto-mounted
-- **Event handlers**: `@vertical.on_event("type")` decorator for clean handler registration
-- **Event publishing**: `await vertical.publish_event("type", payload)` from anywhere
-- **Health check**: `GET /health` auto-mounted
-- **Clean shutdown**: unregisters and unsubscribes on container stop
-
-### Accessing verticals via the Gateway
-
-Once registered, verticals are reachable through the gateway proxy:
-
-```bash
-# Direct access (within docker network)
-curl http://new_vertical:8000/
-
-# Via gateway (external access)
-curl http://localhost:8000/v1/verticals/new_vertical/
-
-# Any sub-path is proxied
-curl http://localhost:8000/v1/verticals/new_vertical/metrics
-```
-
-## Architecture Principles
-
-1. **Modularity**: Each vertical is independent and can be extracted to separate repo
-2. **Discovery**: Services register with Core for dynamic routing
-3. **Event-Driven**: Inter-service communication via event bus
-4. **Configurable**: Centralized config management
-5. **Clean Infrastructure**: Minimal dependencies between services
-
-## Next Steps
-
-- [ ] Implement Redis Pub/Sub for production event bus
-- [ ] Add service-to-service authentication
-- [ ] Implement health check aggregation in Omniscale
-- [ ] Add metrics collection and visualization
-- [ ] Create CI/CD pipelines for independent deployment
+This is a target layout, not permission to move files before inventory and dependency analysis.

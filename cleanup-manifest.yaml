@@ -1,0 +1,129 @@
+version: 1
+repository: robs46859-eng/arkham
+canonical_branches:
+  active: main
+  preservation: archived
+baseline:
+  captured_at: 2026-07-30
+  main_head: a98c24a7c4389e90be6652521114b6991a7cc9b7
+  preservation_tag: pre-cleanup-2026-07-30
+branches:
+  - branch: main
+    head_sha: a98c24a7c4389e90be6652521114b6991a7cc9b7
+    unique_commits: 0
+    open_prs: []
+    disposition: keep
+    target: main
+    evidence: git rev-parse main
+    retirement_status: retained
+  - branch: archived
+    head_sha: a98c24a7c4389e90be6652521114b6991a7cc9b7
+    unique_commits: 0
+    open_prs: []
+    disposition: keep
+    target: archived
+    evidence: origin/archived and branch protection API
+    retirement_status: retained
+  - branch: codex/openapi-packaging
+    head_sha: 59bb2b4293d703fc359cdaacd9e2596ab6399f3c
+    unique_commits: 1
+    open_prs: []
+    disposition: investigate
+    target: null
+    evidence: git log and git diff main...origin/codex/openapi-packaging
+    retirement_status: pending
+  - branch: codex/privacy-service-integration
+    head_sha: c964162a8ec12077b5a46423485979929626269d
+    unique_commits: 1
+    open_prs: [1]
+    disposition: investigate
+    target: null
+    evidence: git log, git diff, and GitHub PR 1
+    retirement_status: pending
+paths:
+  - path: .github
+    classification: canonical
+    runtime_role: tooling
+    owner: continuous-integration
+    disposition: keep
+    evidence: [.github/workflows/ci.yml]
+  - path: alembic
+    classification: candidate
+    runtime_role: infrastructure
+    owner: database-migrations
+    disposition: investigate
+    evidence: [alembic.ini, alembic/versions]
+  - path: apps
+    classification: candidate
+    runtime_role: vertical
+    owner: user-applications
+    disposition: investigate
+    evidence: [apps/admin, apps/arkhamprison, apps/web]
+  - path: artifacts
+    classification: generated
+    runtime_role: tooling
+    owner: workflow-memory-shadow-runs
+    disposition: move-to-archived
+    evidence: [artifacts/shadow-runs]
+  - path: docs
+    classification: candidate
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: consolidate
+    evidence: [docs]
+  - path: infra
+    classification: candidate
+    runtime_role: infrastructure
+    owner: deployment-infrastructure
+    disposition: investigate
+    evidence: [infra/terraform, infra/scripts, infra/init-db.sql]
+  - path: leads
+    classification: legacy
+    runtime_role: vertical
+    owner: sales-data
+    disposition: move-to-archived
+    evidence: [leads/apollo-contacts-export.csv]
+  - path: packages
+    classification: candidate
+    runtime_role: control-plane
+    owner: shared-python
+    disposition: investigate
+    evidence: [packages/config, packages/models, packages/schemas]
+  - path: scripts
+    classification: candidate
+    runtime_role: tooling
+    owner: repository-operations
+    disposition: investigate
+    evidence: [scripts]
+  - path: services
+    classification: candidate
+    runtime_role: control-plane
+    owner: service-runtime
+    disposition: investigate
+    evidence:
+      - services/gateway
+      - services/arkham
+      - services/orchestration
+      - services/memory
+      - services/core
+  - path: tests
+    classification: candidate
+    runtime_role: tooling
+    owner: test-suite
+    disposition: consolidate
+    evidence: [tests, test_codebase_audit.py, test_infra_audit.py]
+  - path: top-level-documents
+    classification: legacy
+    runtime_role: docs
+    owner: repository-documentation
+    disposition: investigate
+    evidence:
+      - Master Architecture Doc.docx
+      - Master Architecture Doc.pdf
+      - Service Specs And Workflow Spec.pdf
+      - temp copy.html
+open_questions:
+  - deployed migration state is unverified; migration files must not be rewritten or executed
+  - the two topic branches contain unique work and require control-plane ownership review
+  - current public endpoints and active deployments are unverified
+  - services contain mixed control-plane and vertical responsibilities requiring reference analysis

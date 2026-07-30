@@ -1,0 +1,69 @@
+version: 1
+project: arkham-control-plane-cleanup
+states: [not_started, in_progress, blocked, accepted, reopened]
+milestones:
+  - id: C0
+    name: Freeze and capture
+    state: accepted
+    decision_owner: null
+    evidence:
+      - main head a98c24a7c4389e90be6652521114b6991a7cc9b7 recorded in cleanup-manifest.yaml
+      - remote branches and GitHub PR 1 recorded in cleanup-manifest.yaml
+      - origin/archived created from the verified main head
+      - archived force-push and deletion protection verified through GitHub API
+      - annotated tag pre-cleanup-2026-07-30 pushed at the verified main head
+      - .github/workflows/ci.yml has no deploy job and triggers only for main pushes and main pull requests
+    blockers: []
+  - id: C1
+    name: Branch disposition
+    state: not_started
+    depends_on: [C0]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C2
+    name: Repository inventory
+    state: in_progress
+    depends_on: [C0]
+    decision_owner: null
+    evidence:
+      - top-level path classifications recorded in cleanup-manifest.yaml
+      - FastAPI entry points, Dockerfiles, dependency files, ports, and Alembic revisions statically enumerated
+    blockers:
+      - service ownership and live deployment references remain unverified
+      - migration deployment state remains unverified
+  - id: C3
+    name: Preserve legacy material
+    state: not_started
+    depends_on: [C1, C2]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C4
+    name: Canonical control-plane roots
+    state: not_started
+    depends_on: [C3]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C5
+    name: Harden contracts
+    state: not_started
+    depends_on: [C4]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C6
+    name: Minimal validation
+    state: not_started
+    depends_on: [C5]
+    decision_owner: null
+    evidence: []
+    blockers: []
+  - id: C7
+    name: Documentation and launch gate
+    state: not_started
+    depends_on: [C6]
+    decision_owner: null
+    evidence: []
+    blockers: []

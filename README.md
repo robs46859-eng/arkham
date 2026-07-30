@@ -1,49 +1,50 @@
-# Arkham / Robco AI Monorepo
+# Arkham Control Plane
 
-The centralized control plane and vertical service ecosystem for the Arkham platform.
+Arkham is the governed control plane for authenticated agentic requests, deterministic planning, policy enforcement, bounded execution, auditable evidence, and admitted operational history.
 
-## 1. Company & Identity
-- **Company:** Arkham (formerly Robco)
-- **Identity:** A BIM-first AI platform for architectural, engineering, and construction (AEC) automation.
-- **Status:** **Active / Controlled Migration.** We are currently migrating all "Robco" legacy branding to "Arkham" across all tiers.
+The repository is in **pre-liftoff cleanup**. Existing code and documentation are unverified until classified, tested, and reconciled with the canonical control-plane contracts.
 
-## 2. Live Infrastructure (`arkham-492414`)
-Hosted on Google Cloud Platform:
-- **Registry:** `arkham-containers` (Primary), `robco-containers` (Legacy/Mirror).
-- **Compute:** Cloud Run (Serverless microservices).
-- **Database:** Cloud SQL PostgreSQL (PITR enabled, `arkham-db` target).
-- **Network:** VPC with Private Services Access (PSA).
-- **State:** Terraform-managed (`gs://arkham-tf-state`).
+## Canonical branches
 
-## 3. Core Products & Services
+- `main` — the only active and releasable source of truth.
+- `archived` — the permanent preservation branch for retired code, documents, migrations, experiments, and prior product work.
 
-### **The Control Plane (Hub)**
-- **Gateway:** Central API entry point, auth, and intelligent inference routing.
-- **Arkham Governance:** Central persona governance, fingerprinting, and QA batteries.
-- **Orchestration:** Durable workflow engine with checkpointing and manual approval gates.
-- **A-MEM:** Cross-service semantic memory for technical and architectural context.
+All other remote branches are temporary. Each must be merged, selectively carried forward, or preserved on `archived`, then retired after verification.
 
-### **AI Verticals (Spokes)**
-- **Omniscale:** Quantity takeoffs and structured cost estimation.
-- **AutoPitch:** Architectural business development and proposal generation.
-- **AI Consistency:** Quality control and cross-document verification.
-- **Cyberscribe:** Technical documentation and specification writing.
-- **Digital It Girl:** Brand guidelines and marketing asset generation.
+## Active scope
 
-### **Applications**
-- **Arkham Web:** Main platform dashboard for AEC teams.
-- **ArkhamPrison:** Specialized governance and jailbreaking/consistency testbed.
-- **PapaBase (External):** Solo operator control plane for field service businesses.
+The active repository scope is the control plane only:
 
-## 4. Agent Skills
-Specialized skills for interacting with this repository:
+- **Layer8 Gateway** — authentication, tenant resolution, request admission, idempotency, rate limits, persistence, and status delivery.
+- **SALTI** — intent extraction and server-bounded plan proposals.
+- **Arkham** — deterministic policy gates, advisory review, signed verdicts, and review holds.
+- **Coral** — authenticated team formation, task routing, leases, and result collection.
+- **Beehive** — admitted episodes, snapshots, history capsules, and reconstructable operational memory.
+- **Yard** — controlled verification scenarios and adversarial evaluation inputs.
+- **Audit and Tool Broker** — immutable reconstruction, authorized tool execution, quotas, deadlines, and side-effect controls.
 
-- **`arkham-governance`:** Guidance on running codebase audits, resolving approval gates, and maintaining architectural alignment via the Arkham sidecar.
-- **`durable-ops`:** Procedures for managing `WorkflowRun` states, retries, and checkpointing.
+Vertical products are clients of the control plane. Vertical implementation is intentionally excluded from the current cleanup and build prompt.
 
-*Find skill definitions in `docs/skills/`.*
+## Start here
 
-## 5. Maintenance & Operations
-- **Current Blocker:** Wave 3 Database Migration (Execution Window: April 24, 02:00 UTC).
-- **Ops Log:** See `docs/migration_wave3_exec.log` during cutover.
-- **Naming Rule:** All new services MUST use the `arkham-` prefix.
+1. Read [AGENTS.md](AGENTS.md).
+2. Read [CLEANUP_PLAN.md](CLEANUP_PLAN.md).
+3. Read [ARCHITECTURE.md](ARCHITECTURE.md).
+4. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+5. Use [HERMES_CONTROL_PLANE_PROMPT.md](HERMES_CONTROL_PLANE_PROMPT.md) for the first code-agent session.
+
+## Quintessential notes rule
+
+Committed comments and field notes may explain only:
+
+- a non-obvious invariant;
+- a security or tenant boundary;
+- a failure mode that cannot be made obvious in code;
+- a compatibility constraint;
+- a deliberate design decision whose removal would create risk.
+
+Do not commit narration, restatements of code, speculative essays, stale TODOs, debugging transcripts, or generated commentary. Temporary investigation notes belong in issues, pull requests, or local scratch files and must be distilled into a test, an ADR, a concise code comment, or removed before merge.
+
+## Current operating rule
+
+No deployment, production migration, branch deletion, or broad refactor is permitted until the inventory and preservation gates in `CLEANUP_PLAN.md` are complete.
