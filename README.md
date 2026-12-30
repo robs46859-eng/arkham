@@ -1,49 +1,27 @@
-# Arkham / Robco AI Monorepo
+# Arkham · AI governance and service architecture
 
-The centralized control plane and vertical service ecosystem for the Arkham platform.
+When a workflow changes state, how can an operator see which policy judgment it received and whether that judgment was enforced? Arkham models that distinction with persona records, checkpoints, scorecards and verdicts.
 
-## 1. Company & Identity
-- **Company:** Arkham (formerly Robco)
-- **Identity:** A BIM-first AI platform for architectural, engineering, and construction (AEC) automation.
-- **Status:** **Active / Controlled Migration.** We are currently migrating all "Robco" legacy branding to "Arkham" across all tiers.
+## What I worked on
 
-## 2. Live Infrastructure (`arkham-492414`)
-Hosted on Google Cloud Platform:
-- **Registry:** `arkham-containers` (Primary), `robco-containers` (Legacy/Mirror).
-- **Compute:** Cloud Run (Serverless microservices).
-- **Database:** Cloud SQL PostgreSQL (PITR enabled, `arkham-db` target).
-- **Network:** VPC with Private Services Access (PSA).
-- **State:** Terraform-managed (`gs://arkham-tf-state`).
+I separated policy history from the request path. The [Arkham service](services/arkham/app/main.py) manages checkpoint state. The [gateway](services/gateway/app) exposes administrative views for inspecting verdicts by tenant and mode. [Database models](packages/models/sidecar.py) define the records those views share.
 
-## 3. Core Products & Services
+This repository is the reference for governance design. [Layer8 Adaptive](https://github.com/robs46859-eng/layer8) is the current gateway project. [Cthulhu Daemon](https://github.com/robs46859-eng/arkham-creeper) handles repository event review.
 
-### **The Control Plane (Hub)**
-- **Gateway:** Central API entry point, auth, and intelligent inference routing.
-- **Arkham Governance:** Central persona governance, fingerprinting, and QA batteries.
-- **Orchestration:** Durable workflow engine with checkpointing and manual approval gates.
-- **A-MEM:** Cross-service semantic memory for technical and architectural context.
+## Reproduce a focused check
 
-### **AI Verticals (Spokes)**
-- **Omniscale:** Quantity takeoffs and structured cost estimation.
-- **AutoPitch:** Architectural business development and proposal generation.
-- **AI Consistency:** Quality control and cross-document verification.
-- **Cyberscribe:** Technical documentation and specification writing.
-- **Digital It Girl:** Brand guidelines and marketing asset generation.
+Use Python 3.11 from the repository root.
 
-### **Applications**
-- **Arkham Web:** Main platform dashboard for AEC teams.
-- **ArkhamPrison:** Specialized governance and jailbreaking/consistency testbed.
-- **PapaBase (External):** Solo operator control plane for field service businesses.
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pytest tests/test_arkham_checkpoint.py tests/test_governance_admin_router.py
+```
 
-## 4. Agent Skills
-Specialized skills for interacting with this repository:
+Three focused tests passed locally. [Two checkpoint tests](tests/test_arkham_checkpoint.py) create and reuse a persona without duplicating it. The [admin route test](tests/test_governance_admin_router.py) supplies two verdicts, checks the shadow and enforced totals, then filters to one tenant and inspects its scorecard.
 
-- **`arkham-governance`:** Guidance on running codebase audits, resolving approval gates, and maintaining architectural alignment via the Arkham sidecar.
-- **`durable-ops`:** Procedures for managing `WorkflowRun` states, retries, and checkpointing.
+## Limits and reference material
 
-*Find skill definitions in `docs/skills/`.*
+The tests use an in-memory session. Counting an enforced verdict does not prove a downstream service blocked a request. The [architecture](ARCHITECTURE.md) and [system contracts](abquick%20-%20system_contracts.md) describe design goals. Production enforcement, deployment status and compliance require independent verification.
 
-## 5. Maintenance & Operations
-- **Current Blocker:** Wave 3 Database Migration (Execution Window: April 24, 02:00 UTC).
-- **Ops Log:** See `docs/migration_wave3_exec.log` during cutover.
-- **Naming Rule:** All new services MUST use the `arkham-` prefix.
+The workflow-memory dry run uses [fictional records](tests/fixtures/synthetic_leads.csv) by default on a fresh checkout. Keep local inputs and generated review batches out of Git. Older package and migration names retain the Robco identifier for compatibility.

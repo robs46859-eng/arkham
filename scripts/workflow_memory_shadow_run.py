@@ -68,6 +68,8 @@ def _load_gateway_app():
 
 def _load_leads(*, offset: int = 0, limit: int = 5) -> list[dict[str, Any]]:
     path = ROOT / "leads" / "apollo-contacts-export.csv"
+    if not path.is_file():
+        path = ROOT / "tests" / "fixtures" / "synthetic_leads.csv"
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         rows = list(reader)

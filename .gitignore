@@ -68,3 +68,7 @@ yarn-error.log
 # OS
 .DS_Store
 Thumbs.db
+
+# Local workflow inputs and generated review batches
+/leads/*.csv
+/artifacts/shadow-runs/
